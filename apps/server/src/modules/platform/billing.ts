@@ -41,7 +41,7 @@ import {
   RECOMMENDED_CLOUD_PLAN,
   cloudPlanProductCode,
   daysLeft,
-  platformRoutes,
+  type platformRoutes,
   usageMeter,
   yearlySavings,
 } from '@kadai/shared/api/platform'

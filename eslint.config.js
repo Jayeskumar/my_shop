@@ -49,6 +49,20 @@ export default defineConfig(
     files: ['apps/server/**/*.{ts,js}', '*.{js,mjs,cjs,ts}', '**/*.config.{js,mjs,cjs,ts}'],
     languageOptions: { globals: { ...globals.node } },
   },
+  // The workflow runner injects these helpers into the orchestration scripts.
+  {
+    files: ['tools/build-orchestration/{integrate,modules}.js'],
+    languageOptions: {
+      globals: {
+        agent: 'readonly',
+        args: 'readonly',
+        log: 'readonly',
+        parallel: 'readonly',
+        phase: 'readonly',
+        pipeline: 'readonly',
+      },
+    },
+  },
   // Isomorphic shared library: only APIs available in Node 22 and modern browsers.
   {
     files: ['packages/shared/**/*.ts'],
