@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { mockApi } from './fixtures'
+import { me, mockApi } from './fixtures'
 
 test('serves the PWA manifest and service worker', async ({ request }) => {
   const manifest = await (await request.get('/manifest.webmanifest')).json()
@@ -35,7 +35,10 @@ test('signs in and lands in the shell with role-filtered navigation', async ({
   await page.getByLabel(/Mobile number or email/).fill('9876543210')
   await page.getByLabel(/^Password/).fill('secret-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Home' })).toBeVisible()
+  await expect(page).toHaveURL('/')
+  await expect(
+    page.getByRole('heading', { level: 1, name: me.tenant.name, exact: true }),
+  ).toBeVisible()
   if (isMobile) {
     await page.getByRole('button', { name: 'Menu' }).last().click()
   }
