@@ -175,9 +175,7 @@ export default function DashboardPage() {
               canOpenReport={basicReports}
             />
           </div>
-          {canPurchases && hasPurchases ? (
-            <StockSenseCard storeId={effectiveStoreId} />
-          ) : null}
+          {canPurchases && hasPurchases ? <StockSenseCard storeId={effectiveStoreId} /> : null}
         </>
       )}
     </div>

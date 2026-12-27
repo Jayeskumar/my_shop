@@ -1,10 +1,17 @@
 export const meta = {
   name: 'kadai-modules',
-  description: 'Kadai business modules: API contracts stage, or build stage (backend + frontend per module in worktrees, then review & fix)',
+  description:
+    'Kadai business modules: API contracts stage, or build stage (backend + frontend per module in worktrees, then review & fix)',
   phases: [
-    { title: 'Contracts', detail: 'module API contract files + cross-module helpers + shared web pickers' },
+    {
+      title: 'Contracts',
+      detail: 'module API contract files + cross-module helpers + shared web pickers',
+    },
     { title: 'Build', detail: 'backend and frontend agents per module in the module worktree' },
-    { title: 'Review', detail: 'adversarial review, fixes, missing tests, visual check, commit on mod/<key>' },
+    {
+      title: 'Review',
+      detail: 'adversarial review, fixes, missing tests, visual check, commit on mod/<key>',
+    },
   ],
 }
 
@@ -44,10 +51,20 @@ const REPORT = {
     files: { type: 'array', items: { type: 'string' } },
     verification: { type: 'string' },
     contract_changes: { type: 'string', description: 'changes made to the module contract file' },
-    cross_module_changes: { type: 'string', description: 'any change outside owned paths, and needed changes in other modules' },
+    cross_module_changes: {
+      type: 'string',
+      description: 'any change outside owned paths, and needed changes in other modules',
+    },
     known_gaps: { type: 'string' },
   },
-  required: ['summary', 'files', 'verification', 'contract_changes', 'cross_module_changes', 'known_gaps'],
+  required: [
+    'summary',
+    'files',
+    'verification',
+    'contract_changes',
+    'cross_module_changes',
+    'known_gaps',
+  ],
 }
 
 const BACKEND = (m) => `${COMMON(m)}
@@ -106,7 +123,12 @@ ${m.frontends.map((f) => (f.label ? '[' + f.label + '] ' : '') + f.spec).join('\
 const ALL = [
   // ------------------------------------------------------------------ catalog
   {
-    key: 'catalog', group: 'A', port: 8110, band: '0100-0199', contract: 'catalog', title: 'Catalog (products, categories, brands, tax rules, promotions, labels)',
+    key: 'catalog',
+    group: 'A',
+    port: 8110,
+    band: '0100-0199',
+    contract: 'catalog',
+    title: 'Catalog (products, categories, brands, tax rules, promotions, labels)',
     apiSection: 'catalog',
     serverPaths: 'apps/server/src/modules/catalog/**',
     be: `
@@ -123,9 +145,12 @@ const ALL = [
 - POST /labels: returns label print model [{product_id, name, name_ta, price_paise, mrp_paise, barcode (existing or generated-if-requested), batch_no, expiry, size, color, copies}] for templates '38x25', '50x25', 'a4_65' (feature 'barcode_labels').
 - GET /units (from shared UNITS) and GET /hsn/search?q= backed by a bundled curated dataset modules/catalog/data/hsn.json of ~400 HSN codes common in Indian retail (groceries, FMCG, apparel/textiles, footwear, medicines/pharma, electronics, hardware, stationery, bakery) with English description and suggested GST rate (note in file: verify with current notifications).
 Invariants to test: variant generation idempotent; lookup precedence; import upsert idempotent and error reporting; cross-tenant barcode uniqueness is per tenant; products limit on free plan.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/catalog/**', namespaces: ['catalog'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths: 'apps/web/src/features/catalog/**',
+        namespaces: ['catalog'],
+        spec: `
 - Products list (/catalog/products): DataTable with image thumb, name + Tamil name, SKU/barcode, category, sale price / MRP, GST %, stock (for current store), status; search box that also accepts a scanned barcode; filters (category tree select, brand, kind, active, low stock); bulk select → bulk update dialog (GST, category, brand, activate/deactivate, price change %); import & export buttons; "New product".
 - Product form (/catalog/products/new, /catalog/products/:id) in sections (cards with sticky save bar): Basic (name, Tamil name, aliases chips (Tanglish search words), category, brand, description, image upload via files API), Pricing (price includes tax toggle, MRP, sale price, wholesale price, purchase price, min price, max discount %, live margin % and markup display, savings vs MRP), Tax (HSN search combobox from /hsn/search with suggested GST, GST rate select, cess, price-slab rule select with explanation), Units & pack (unit select from /units, decimal qty for weighed goods, pack size + allow loose for pharmacy strips with a live "1 strip = 10 tablets, ₹2.50 per tablet" helper), Inventory (track inventory, track batches & expiry, reorder level & qty, weighing scale PLU), Barcodes (list, add/scan, generate internal, print label), Vertical attributes (pharmacy: generic name, composition, manufacturer, schedule (OTC/G/H/H1/X with explanation), requires prescription, storage; apparel: fabric, gender, fit, occasion, season; footwear; electronics: model, warranty, serial tracked; grocery: veg/non-veg, loose), Variants (apparel/footwear: axis chips editor for sizes & colours with presets (S/M/L/XL/XXL, 28–44, 6–11, common colours with Tamil names) → preview matrix → generate; variants table with per-variant price/barcode/stock). Unsaved-changes guard. Keyboard: Ctrl+S save.
 - Categories (/catalog/categories): tree view with add child, rename (en/ta), defaults (HSN, GST, slab rule), deactivate/delete, product counts.
@@ -135,11 +160,17 @@ Invariants to test: variant generation idempotent; lookup precedence; import ups
 - Labels (/catalog/labels): pick products/variants/batches (search + scan), copies, template (38x25 mm, 50x25 mm thermal roll, A4 65-up), render with JsBarcode (EAN-13/CODE128 auto) incl. shop name, Tamil/English name, MRP & price, batch/expiry (pharmacy), size/colour (apparel); print via lib/print with exact mm page CSS.
 - Import (/catalog/import): download template for the tenant's vertical, upload CSV (files API), dry-run preview with per-row errors table, then import; progress for job-based imports (poll /imports/:id).
 - Store prices page or section (feature store_pricing): per-store price grid with search.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ parties
   {
-    key: 'parties', group: 'B', port: 8120, band: '0200-0299', contract: 'parties', title: 'Parties (customers & khata, suppliers, doctors, loyalty)',
+    key: 'parties',
+    group: 'B',
+    port: 8120,
+    band: '0200-0299',
+    contract: 'parties',
+    title: 'Parties (customers & khata, suppliers, doctors, loyalty)',
     apiSection: 'parties',
     serverPaths: 'apps/server/src/modules/parties/**',
     be: `
@@ -153,20 +184,30 @@ Invariants to test: variant generation idempotent; lookup precedence; import ups
 - Suppliers CRUD analogous (payable opening balance: Cr payable(party) / Dr opening_balance), drug_license_no, payment terms, bank details (store only last 4 digits of account number + IFSC; never full account numbers), UPI VPA validated; ledger statement on payable account (purchase bills, debit notes, payments out); list with has_due.
 - Doctors CRUD (registration_no, clinic), search; used by pharmacy POS.
 Invariants to test: opening balance journal and balance consistency (customer.balance_paise equals Σ AR party lines after several operations), ledger running balance correctness with from/to windows, duplicate phone conflict, GSTIN-derived state, supplier bank details sanitization, loyalty never negative under concurrency.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/parties/**', namespaces: ['parties'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths: 'apps/web/src/features/parties/**',
+        namespaces: ['parties'],
+        spec: `
 - Customers (/parties/customers): DataTable with name (ta/en), phone (tap to call/WhatsApp), due (red) / credit (green), last visit, tags; quick filters chips (All, With due, Overdue, Credit balance, Wholesale); search; "Add customer" (dialog form: name, Tamil name, mobile, GSTIN with live validation + auto state, type, credit limit & days, opening balance, address, birthday/anniversary, tags, WhatsApp consent).
 - Customer detail (/parties/customers/:id) "Khata" page: header with name, phone actions (call, WhatsApp), big current due/credit, credit limit utilisation bar, overdue badge; tabs: Ledger (statement with running balance, date range presets, print & share statement (print via lib/print in Tamil/English), CSV), Invoices (list linked to sales invoice detail), Payments, Loyalty (points ledger + adjust), Profile (edit). Actions: "Receive payment" (calls payments contract POST /payments with direction in, FIFO allocation default), "Send reminder" (POST /customers/:id/remind from notifications contract; channel WhatsApp/SMS; shows preview of the Tamil message), "Payment link" (POST /payments/links).
 - Suppliers (/parties/suppliers + /parties/suppliers/:id): list with payable dues, detail with ledger, bills, payments, profile (drug licence for pharmacy, payment terms, bank details last-4 + IFSC, UPI ID), "Pay supplier" action (payments contract, direction out).
 - Doctors (/parties/doctors): list & dialog form (pharmacy tenants; hidden otherwise).
 - Customer import page/dialog (template download, dry run, errors).
 - Export reusable components for other modules from apps/web/src/features/parties/components/index.ts: CustomerQuickAddDialog, CustomerSummaryCard (due/loyalty mini card used by POS), PartyLedgerTable.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ identity
   {
-    key: 'identity', group: 'B', port: 8130, band: '1100-1199', contract: 'identity', title: 'Identity & settings (users, roles, stores, registers, devices, settings, number series, audit log, files)',
+    key: 'identity',
+    group: 'B',
+    port: 8130,
+    band: '1100-1199',
+    contract: 'identity',
+    title:
+      'Identity & settings (users, roles, stores, registers, devices, settings, number series, audit log, files)',
     apiSection: 'identity',
     serverPaths: 'apps/server/src/modules/identity/**',
     be: `
@@ -178,9 +219,13 @@ Invariants to test: opening balance journal and balance consistency (customer.ba
 - Audit logs list (feature audit_log; filters user_id, action prefix, entity_type, entity_id, from/to; includes user name).
 - Files: POST /files multipart (@fastify/multipart, limits per purpose: logo/product_image ≤ 2 MB images (png/jpeg/webp), prescription ≤ 5 MB (images/pdf), import ≤ 10 MB (csv/xlsx)), uses core/files storage; GET /files/:id (metadata), GET /files/:id/content (stream with content-type, content-disposition, cache headers; tenant-scoped).
 Invariants to test: limits (users/stores/registers on free plan), last owner protection, PIN lock reset, device secret shown once and revocation kills device sessions, settings validation & audit diff, number series constraints, file type/size enforcement and cross-tenant file access denied.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/settings/** (except the pages for /settings/payments, /settings/notifications, /settings/billing, /settings/api-keys, /settings/system which other modules own — leave their placeholders untouched)', namespaces: ['settings'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths:
+          'apps/web/src/features/settings/** (except the pages for /settings/payments, /settings/notifications, /settings/billing, /settings/api-keys, /settings/system which other modules own — leave their placeholders untouched)',
+        namespaces: ['settings'],
+        spec: `
 - Settings layout with a left sub-nav (Business, Stores, Registers & devices, Users, Roles, Invoice & printing, POS & stock, Pharmacy (pharmacy only), Loyalty & credit, Number series, Audit log, plus links to the pages owned by other modules: Payments/UPI, Notifications, Plan & billing, API keys, System).
 - Business (/settings/business): profile form (name, Tamil name, legal name, GSTIN with live checksum + derived state, PAN, GST scheme with clear Tamil explanation of regular vs composition, address with Tamil Nadu districts suggestions, phone, email, logo upload with preview, default language).
 - Stores (/settings/stores): list + form (code, name, Tamil name, GSTIN, state, address, drug licence numbers (pharmacy), FSSAI (food)), plan-limit aware "add store" (upgrade hint on 402).
@@ -192,11 +237,18 @@ Invariants to test: limits (users/stores/registers on free plan), last owner pro
 - Pharmacy settings (schedules requiring prescription, H1 register), Loyalty & credit settings (earn rate, point value, min redeem, expiry; default credit days, block over limit).
 - Number series (/settings/... sub page): table of series with prefix/padding editing and live example of the next number (≤16 chars validation).
 - Audit log (/settings/audit-log): filterable timeline/table with user, action, entity link, diff viewer.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ inventory
   {
-    key: 'inventory', group: 'A', port: 8140, band: '0300-0399', contract: 'inventory', title: 'Inventory (stock, movements, batches & expiry, adjustments, stock take, transfers, opening stock, alerts)',
+    key: 'inventory',
+    group: 'A',
+    port: 8140,
+    band: '0300-0399',
+    contract: 'inventory',
+    title:
+      'Inventory (stock, movements, batches & expiry, adjustments, stock take, transfers, opening stock, alerts)',
     apiSection: 'inventory',
     serverPaths: 'apps/server/src/modules/inventory/**',
     be: `
@@ -210,9 +262,12 @@ Invariants to test: limits (users/stores/registers on free plan), last owner pro
 - GET /stock/alerts: counts + top items: low stock, out of stock, expiring within settings.inventory.expiry_warning_days, expired with stock.
 - Job inventory.alerts (daily 08:00 IST cron, fan-out per tenant via systemDb listing active tenants): builds a low-stock/expiry digest and enqueues a notification for owners using core notify (template low_stock_digest / expiry_digest) when settings.notifications.low_stock_digest.
 Invariants to test: Σ movements == stock_levels per (store, product, batch) after mixed operations; stock take posts exact differences; cancel twice rejected; transfer conservation (total qty across stores unchanged except recorded shortfall); journals balanced and inventory account balance == Σ stock value movements at cost for the scenario.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/inventory/**', namespaces: ['inventory'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths: 'apps/web/src/features/inventory/**',
+        namespaces: ['inventory'],
+        spec: `
 - Stock (/inventory/stock): store selector, search/scan, filters (category, low stock, out of stock), DataTable (product ta/en, unit, qty with packs+loose display for pharmacy, value at cost & MRP, reorder level, status badge), totals bar (items, stock value), CSV export; row click → drawer with per-batch stock & recent movements; quick actions: adjust, transfer, reorder (link to purchases reorder suggestions).
 - Movements (/inventory/movements): filterable ledger with type badges, +/− coloured qty, balance, document links.
 - Adjustments (/inventory/adjustments, /new, /:id): list; editor with kind selector (adjustment, stock take, damage, expiry write-off), scan/search to add lines, batch selection for batch-tracked items, stock-take mode with "system qty vs counted qty" grid and difference highlighting (keyboard-friendly entry, count by category), reason per line, value impact summary; post with confirmation; detail view with posted movements; cancel.
@@ -220,11 +275,18 @@ Invariants to test: Σ movements == stock_levels per (store, product, batch) aft
 - Transfers (/inventory/transfers, /new, /:id): create (from → to store, lines), dispatch, receive with received-qty entry & shortfall reason, status timeline, print transfer note (lib/print).
 - Batches & expiry (/inventory/batches): tabs Expired / ≤30 days / ≤60 / ≤90 / All with stock; table with batch, product, expiry (colour coded), qty, value; actions: write off (creates adjustment draft prefilled), return to supplier (navigate to /purchases/returns/new?batch_ids=... prefilled — coordinate via query params documented in your report), edit batch MRP/expiry.
 - Export a StockBadge / StockByBatch component for reuse.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ sales
   {
-    key: 'sales', group: 'B', port: 8150, band: '0400-0499', contract: 'sales', title: 'Sales & POS (POS bootstrap, pricing, invoices, held bills, estimates, cancellations, credit notes, offline sync, printing, public invoice)',
+    key: 'sales',
+    group: 'B',
+    port: 8150,
+    band: '0400-0499',
+    contract: 'sales',
+    title:
+      'Sales & POS (POS bootstrap, pricing, invoices, held bills, estimates, cancellations, credit notes, offline sync, printing, public invoice)',
     apiSection: 'sales & POS',
     serverPaths: 'apps/server/src/modules/sales/**',
     be: `
@@ -244,7 +306,10 @@ Invariants to test: Σ movements == stock_levels per (store, product, batch) aft
 Invariants to test (exhaustive): totals reconcile with shared engine for inclusive/exclusive, interstate, cess, composition (bill of supply, zero tax), slab GST apparel thresholds, promotions; journal balanced and AR/customer balances correct for cash, split, credit, UPI-intent sales; stock Σ invariants; idempotent create (same client_ref twice → one invoice); gapless numbering with concurrent POS saves; held → complete; cancel reversal restores stock, ledger and customer balance; multiple partial returns sum exactly to the original line; returns settlement variants; offline sync in-order acceptance and renumbering; rx and expired-batch enforcement; FEFO split; credit limit; plan monthly invoice limit on free plan.`,
     frontends: [
       {
-        label: 'POS', paths: 'apps/web/src/features/pos/** (POS screen, customer display, offline cache & outbox, print templates in apps/web/src/features/pos/print/**)', namespaces: ['pos'],
+        label: 'POS',
+        paths:
+          'apps/web/src/features/pos/** (POS screen, customer display, offline cache & outbox, print templates in apps/web/src/features/pos/print/**)',
+        namespaces: ['pos'],
         spec: `
 - POS screen (/pos), full-screen layout tuned for 1366x768 counters and touch; also usable on a 390px phone (stacked cart + bottom action bar). Left: cart table (line no, name ta/en with variant/batch/expiry chips, qty with unit-aware stepper & direct entry (F7), rate (editable only with sales.price_override), discount, amount, remove (Del)); top: search box with barcode-wedge detection (burst of keys + Enter → GET /products/lookup or the local cache, scale barcodes parsed with shared parseScaleBarcode using bootstrap settings) and a product combobox searching name/Tamil name/aliases/SKU from the IndexedDB catalog (instant, offline); category tiles & quick keys grid toggle. Right: customer panel (search by phone/name from cache + API, quick add (parties CustomerQuickAddDialog if available or own minimal dialog against the parties contract), shows due & loyalty), totals panel (items count, gross, MRP savings "நீங்கள் சேமித்தது ₹x", discount, taxes, round off, big grand total), action bar with F-key hints (F2 search, F3 customer, F4 hold, F5 recall, F6 bill discount, F7 qty, F8 pay, F9 cash exact, F10 UPI, F12 save & print, Esc clear (confirm), Ctrl+P reprint last, F1 help overlay).
 - Pricing: compute live with the shared engine from the bootstrap data (identical to server); call POST /pos/quote before saving when online to get authoritative totals (show diff warnings if any).
@@ -260,7 +325,10 @@ Invariants to test (exhaustive): totals reconcile with shared engine for inclusi
 - Tests: cart reducer & pricing parity with server fixtures, barcode wedge detection, tender/change maths, offline outbox numbering & sync result handling, hotkeys.`,
       },
       {
-        label: 'Sales back office', paths: 'apps/web/src/features/sales/** (invoices, returns, estimates, public invoice page /i/:token)', namespaces: ['sales'],
+        label: 'Sales back office',
+        paths:
+          'apps/web/src/features/sales/** (invoices, returns, estimates, public invoice page /i/:token)',
+        namespaces: ['sales'],
         spec: `
 - Invoices list (/sales/invoices): filters (date range presets, store, register, status, doc type, payment status, customer search, invoice number search), DataTable (number, date/time, customer, items, total, paid/due, payment status badge, status), totals for the filtered range, CSV export.
 - Invoice detail (/sales/invoices/:id): header (number, type, status, store/register/cashier, customer with link to khata), lines with tax details, tax breakup, payments (method, reference/UTR, time), credit notes linked, rx details (pharmacy), audit trail snippet; actions: Print (format choice; uses printSalesDocument from apps/web/src/features/pos/print — being built concurrently by the POS agent in this worktree with exactly that signature; if it's not there yet when you finish, code against the agreed signature and note it), Share on WhatsApp/SMS (POST share), Collect payment (tenders dialog: cash/UPI (static or intent)/card/bank), Cancel (reason, permission, confirm with consequences), Create return.
@@ -272,7 +340,13 @@ Invariants to test (exhaustive): totals reconcile with shared engine for inclusi
   },
   // ------------------------------------------------------------------ payments
   {
-    key: 'payments', group: 'B', port: 8160, band: '0500-0599', contract: 'payments', title: 'Payments & UPI (providers, intents, Razorpay, webhooks, polling, reconciliation, receipts/vouchers, payment links)',
+    key: 'payments',
+    group: 'B',
+    port: 8160,
+    band: '0500-0599',
+    contract: 'payments',
+    title:
+      'Payments & UPI (providers, intents, Razorpay, webhooks, polling, reconciliation, receipts/vouchers, payment links)',
     apiSection: 'payments & UPI',
     serverPaths: 'apps/server/src/modules/payments/**',
     be: `
@@ -287,20 +361,30 @@ Invariants to test (exhaustive): totals reconcile with shared engine for inclusi
 - Receipts & vouchers: GET /payments (filters direction, party, method, date range, store, status; totals), GET /payments/:id (allocations with document numbers), POST /payments {direction, party, method, amount, payment_date, reference, allocations[] | auto_allocate: 'fifo'} (direction out requires payments.pay; numbering via core number:true), POST /payments/:id/cancel (core cancelPayment; not for payments linked to completed POS invoices — those are cancelled with the invoice; 409).
 - GET /payments/upi-qr?provider_account_id=&amount_paise= → static/standee QR payload (upi uri without amount when amount absent).
 Tests: a fake Razorpay HTTP server (Fastify on a random port in the test) covering QR create, link create, polling transitions, webhook with valid/invalid signature, duplicate event idempotency, amount mismatch, expiry+close, SSE delivery on paid, manual confirm audit, apply unapplied intent, FIFO allocation of receipts, supplier payment allocation to purchase bills, credentials never returned.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/payments/** and the /settings/payments page route (apps/web/src/features/payments/settings/**, wired into the settings route that already exists for /settings/payments — edit only that route entry in apps/web/src/features/settings/routes.tsx)', namespaces: ['payments'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths:
+          'apps/web/src/features/payments/** and the /settings/payments page route (apps/web/src/features/payments/settings/**, wired into the settings route that already exists for /settings/payments — edit only that route entry in apps/web/src/features/settings/routes.tsx)',
+        namespaces: ['payments'],
+        spec: `
 - UPI & payment setup (/settings/payments): explain options in simple Tamil ("உங்கள் UPI ID மூலம் இலவசம் — கைமுறை உறுதிப்படுத்தல்" vs "Razorpay — தானியங்கி உறுதிப்படுத்தல், கட்டணம் உண்டு"); add UPI ID (validate VPA, payee name, MCC preset by business type (5411 grocery, 5912 pharmacy, 5651 clothing, 5661 footwear, 5732 electronics, 5251 hardware, 5462 bakery, 5943 stationery), show a ₹1 test QR to scan with their own phone), add Razorpay (key id/secret, webhook secret, mode test/live, shows webhook URL with copy and the events to enable), set default per store, test connection, deactivate.
 - Reusable POS components exported from apps/web/src/features/payments/components/index.ts: UpiQrPanel ({intent | static {vpa, payee_name, amount_paise}}, renders QR via the qrcode lib or provider image_url, amount, countdown, live status via SSE (fetch-based reader from lib/api) with long-poll fallback, success animation, manual confirm button + optional UTR for VPA, cancel/regenerate), useCreatePaymentIntent, usePaymentIntentStatus, PaymentMethodIcon.
 - Receipts & payments (/payments): list with direction/method/party/date filters and totals; "Receive payment" dialog (customer picker, amount (default due), method, reference/UTR, allocation table with FIFO auto-fill and manual edits against due invoices), "Pay supplier" dialog (supplier picker, due bills allocation), detail drawer with allocations, cancel; print receipt (simple bilingual receipt via lib/print).
 - UPI reconciliation (/payments/upi): today's intents live table (status chips, provider, amount, payer VPA, UTR, linked invoice), tabs: Pending / Paid-unapplied / Paid / Failed-Expired, actions: apply unapplied payment to an invoice or customer, cancel pending, manual confirm (VPA) with UTR; daily totals by provider.
 - Standee QR (a page or dialog from /settings/payments): printable A5/A4 poster with shop name (Tamil + English), UPI QR (no amount), VPA text, "எந்த UPI செயலியிலும் ஸ்கேன் செய்யவும்".
 - Public pay page route /pay/:code (add to your routes.tsx outside the authenticated layout): shows shop, amount, status, "Pay with UPI" deep-link button and QR (GET /public/v1/pay/:code), Tamil/English.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ purchases
   {
-    key: 'purchases', group: 'A', port: 8170, band: '0600-0699', contract: 'purchases', title: 'Purchases (purchase orders, purchase bills/GRN, debit notes, reorder suggestions)',
+    key: 'purchases',
+    group: 'A',
+    port: 8170,
+    band: '0600-0699',
+    contract: 'purchases',
+    title: 'Purchases (purchase orders, purchase bills/GRN, debit notes, reorder suggestions)',
     apiSection: 'purchases',
     serverPaths: 'apps/server/src/modules/purchases/**',
     be: `
@@ -312,19 +396,29 @@ Tests: a fake Razorpay HTTP server (Fastify on a random port in the test) coveri
 - GET /purchases/reorder-suggestions?store_id=: products at/below reorder level with current stock, avg daily sales over 30 days, suggested qty (max(reorder_qty, 2×reorder_level − stock)), last supplier & last cost from the latest posted bill line; grouped by supplier.
 - Lists with filters (supplier, status, payment status, date range, store, q by number/supplier invoice no), CSV export; detail endpoints include lines with product names, batches, payments allocations.
 Invariants to test: totals & landed cost exactness (other charges + free qty), journal balanced and supplier balance equals AP ledger, input tax only when ITC eligible, stock & batches created with costs, product price updates audited, duplicate invoice guard, cancel reversal (and refusal when stock consumed), partial PO receipt status, debit note pro-rata exactness, reorder suggestions maths.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/purchases/**', namespaces: ['purchases'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths: 'apps/web/src/features/purchases/**',
+        namespaces: ['purchases'],
+        spec: `
 - Purchase bills (/purchases/bills, /new, /:id): list with filters & due highlighting; the bill entry screen is the key UX — a fast keyboard grid like desktop billing software: supplier picker (shows due & last bills), supplier invoice no/date, received date, interstate auto with override, then line grid (product search/scan → row; columns: product, batch, expiry (MM/YY quick entry), MRP, qty, free, cost, disc %, GST %, taxable, tax, amount, new sale price with margin % indicator vs MRP/cost), Enter moves across cells, auto-add row, batch/expiry required for batch-tracked items, warnings (cost above last cost, MRP changed, near expiry); other charges, round off, totals panel with tax split; attach supplier invoice photo (files API); save draft / post (confirmation summary: stock in, payable, price updates); detail view with GRN number, payments (pay now via payments contract), cancel, create return.
 - Purchase orders (/purchases/orders, /new, /:id): create from reorder suggestions or manually, send to supplier (WhatsApp), print PO (lib/print bilingual), receive → navigates to new bill prefilled (from-order).
 - Purchase returns / debit notes (/purchases/returns, /new, /:id): from a bill (returnable lines) or free-form for expiry returns (accept prefill via query params ?batch_ids=… from the inventory batches page: load those batches with qty), reason, settlement, print debit note.
 - Reorder suggestions (as a tab or page under /purchases/orders): grouped by supplier, select items & qty → create POs.
 - Supplier quick view drawer (due, recent bills) reachable from bills.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ accounting
   {
-    key: 'accounting', group: 'A', port: 8180, band: '0700-0799', contract: 'accounting', title: 'Accounting (chart of accounts, journals, expenses, register shifts, books, financial statements)',
+    key: 'accounting',
+    group: 'A',
+    port: 8180,
+    band: '0700-0799',
+    contract: 'accounting',
+    title:
+      'Accounting (chart of accounts, journals, expenses, register shifts, books, financial statements)',
     apiSection: 'accounting',
     serverPaths: 'apps/server/src/modules/accounting/**',
     be: `
@@ -335,9 +429,12 @@ Invariants to test: totals & landed cost exactness (other charges + free qty), j
 - Books: GET /books/day-book?date=&store_id= (all journal entries of the day with lines and source refs), GET /books/cash-book?from=&to=&account_id? (opening, entries, running balance, closing), GET /books/ledger/:accountId?from=&to=&party_id= (same for any account; for receivable/payable can filter a party).
 - Statements: trial balance (as_of; debit/credit balances per account; totals equal), profit & loss (from/to: income (sales − sales returns + other income + round off) − COGS − expenses = net profit; optional comparison period; by store filter using journal_lines.store_id), balance sheet (as_of: assets, liabilities, equity incl. current-period net profit; Assets = Liabilities + Equity check returned). All CSV-exportable.
 Invariants to test: shift expected-cash maths with mixed tenders/refunds/expenses/pay-ins, one open shift per register under concurrency, expense postings with/without ITC & on credit (supplier balance), trial balance always balanced after a scenario of sales/purchases/payments/expenses/returns (use core services to seed), P&L net profit equals balance-sheet current earnings, manual journal validations & reversal once.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/accounting/**', namespaces: ['accounting'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths: 'apps/web/src/features/accounting/**',
+        namespaces: ['accounting'],
+        spec: `
 - Expenses (/accounting/expenses): list with category totals chart and filters; quick add dialog optimised for daily use (category tiles: Rent வாடகை, Electricity மின்சாரம், Salaries சம்பளம், Transport போக்குவரத்து, Tea & snacks, Repairs…, amount, paid via, GST with ITC toggle, note, bill photo) and detail/cancel.
 - Shifts (/accounting/shifts, /:id): list (register, cashier, opened/closed, expected vs counted, difference badge); detail = X/Z report printable (thermal 80 mm & A4 via lib/print); export reusable POS components from apps/web/src/features/accounting/components/index.ts: ShiftStatusBadge, OpenShiftDialog (opening cash with denomination counter), CloseShiftDialog (denomination counter grid ₹2000/500/200/100/50/20/10 + coins → counted total, shows expected & difference, notes), CashEntryDialog (pay in/out).
 - Day book (/accounting/day-book): date picker, entries grouped with source document links, totals.
@@ -345,11 +442,17 @@ Invariants to test: shift expected-cash maths with mixed tenders/refunds/expense
 - Journal (/accounting/journal): list + manual journal form (dynamic lines with account picker, debit/credit inputs, live balance indicator, narration), reverse.
 - Statements (/accounting/statements): tabs P&L, Balance sheet, Trial balance with date/as-of pickers, comparative period toggle, store filter, print/CSV; clear Tamil labels (இலாப நஷ்ட கணக்கு, இருப்புநிலைக் குறிப்பு, சோதனை இருப்பு).
 - Chart of accounts management (section/page under accounting routes): tree with balances, add custom account, rename.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ reports
   {
-    key: 'reports', group: 'B', port: 8190, band: '0800-0899', contract: 'reports', title: 'Reports, dashboard & GST returns',
+    key: 'reports',
+    group: 'B',
+    port: 8190,
+    band: '0800-0899',
+    contract: 'reports',
+    title: 'Reports, dashboard & GST returns',
     apiSection: 'reports & GST',
     serverPaths: 'apps/server/src/modules/reports/**',
     be: `
@@ -362,18 +465,28 @@ All read-only, SQL-aggregated (CTEs/window functions; no per-row loops), store f
 - GST: gstr3b?period= (3.1 a/b/c/d/e outward supplies & taxes, 3.2 inter-state to unregistered by state, 4 eligible ITC from posted purchase bills & ITC-eligible expenses (A(5) all other ITC), reversed/ineligible, 5 exempt/nil inward, 6.1 tax payable summary net of ITC), hsn-summary (from/to), sales-register & purchase-register (invoice-wise with tax split).
 - Pharmacy: h1-register (from/to: date, invoice no, patient name, doctor name & reg no, drug name, batch, expiry, qty) and schedule-sales (H/H1/X sales summary).
 Tests: build a realistic scenario via core services and direct inserts (B2B/B2C intra & inter-state, high-value inter-state B2C, credit notes, cancelled invoice, purchases with ITC/non-ITC, expenses) and assert every number in dashboard, GSTR-1 sections (incl. B2CL threshold, doc_issue counts with cancelled), GSTR-3B and outstanding ageing; CSV output headers; store scoping.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/reports/** and apps/web/src/features/dashboard/**', namespaces: ['reports', 'dashboard'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths: 'apps/web/src/features/reports/** and apps/web/src/features/dashboard/**',
+        namespaces: ['reports', 'dashboard'],
+        spec: `
 - Dashboard (/): greeting with shop name & date in Tamil, store selector, KPI tiles (today's sales, bills, avg bill, profit & margin vs yesterday with up/down), 30-day sales & profit chart (Recharts, Indian number formatting on axes), payment mix donut (cash/UPI/card/credit), top items list, alert cards (low stock, expiring, expired, dues to collect with top debtors and a "send reminders" link, payables, pending/unapplied UPI) linking into modules, quick actions (New bill, Add product, Purchase entry, Receive payment). Fast skeletons; works on phones (owner checks sales on mobile).
 - Reports index (/reports): grouped cards (Sales, Stock, Customers & suppliers, GST, Pharmacy (pharmacy only), Shifts & controls) with descriptions in Tamil/English.
 - Generic report viewer (/reports/:reportKey): one config-driven viewer (report key → endpoint, filters (date range presets incl. this FY, store, group by, N days), columns with formats (money/qty/percent/date), totals row, optional chart), sticky header table, CSV export, print (lib/print A4 landscape with shop header); remember last filters per report (localStorage).
 - GST returns (/reports/gst): period picker (month), GSTIN header, section summary cards for GSTR-1 (B2B, B2CL, B2CS, CDNR, CDNUR, HSN, Docs) with counts/taxable/tax, drill-down tables, warnings panel with links to fix (e.g. customer without valid GSTIN), "Download JSON for GST portal" & CSV buttons, GSTR-3B summary table matching the form layout, HSN summary tab; composition tenants see their quarterly summary instead.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ notifications
   {
-    key: 'notifications', group: 'A', port: 8200, band: '0900-0999', contract: 'notifications', title: 'Notifications (SMS / WhatsApp / email outbox, providers, templates, reminders, summaries)',
+    key: 'notifications',
+    group: 'A',
+    port: 8200,
+    band: '0900-0999',
+    contract: 'notifications',
+    title:
+      'Notifications (SMS / WhatsApp / email outbox, providers, templates, reminders, summaries)',
     apiSection: 'notifications',
     serverPaths: 'apps/server/src/modules/notifications/**',
     be: `
@@ -384,17 +497,27 @@ Tests: build a realistic scenario via core services and direct inserts (B2B/B2C 
 - API: GET /notifications (filters status, channel, template, recipient, from/to), POST /notifications/:id/retry, POST /notifications/send (ad-hoc, notifications.send permission, template-based only (no free text over SMS due to DLT), rate limited), GET/PUT/DELETE /notification-templates..., POST /customers/:id/remind {channel} (customers.write; due > 0 required; builds due reminder with a payment link using the payments module contract endpoint semantics — call its service function if exported, otherwise create the link intent via a small internal helper that inserts a payment_intent of kind 'link' for the VPA provider consistent with payments' public pay page /pay/<reference_code>; coordinate via the payments contract), POST /webhooks/notifications/:provider (WhatsApp status callbacks: verify X-Hub-Signature-256 HMAC with the app secret; GET verification challenge; msg91 delivery reports) updating delivered/read/failed.
 - Jobs: notifications.due-reminders (daily 10:00 IST: customers with due and the oldest due invoice age in settings.notifications.due_reminder_days, opt-in, not reminded in the last 3 days (track via notifications ref_type/ref_id)), notifications.daily-summary (21:30 IST: to owners' phones: today's sales, bills, cash/UPI/card split, dues collected, top item, low stock count).
 Tests: rendering ta/en with overrides, provider adapters against fake HTTP servers (msg91, WhatsApp), retry/backoff & permanent failure, opt-out respected, daily jobs selection logic with time zone (IST), webhook signature verification, remind endpoint creating a link + notification.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/notifications/** and the /settings/notifications page (apps/web/src/features/notifications/settings/**, wired into the existing /settings/notifications route entry in apps/web/src/features/settings/routes.tsx — edit only that entry)', namespaces: ['notifications'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths:
+          'apps/web/src/features/notifications/** and the /settings/notifications page (apps/web/src/features/notifications/settings/**, wired into the existing /settings/notifications route entry in apps/web/src/features/settings/routes.tsx — edit only that entry)',
+        namespaces: ['notifications'],
+        spec: `
 - Outbox (/notifications): list with channel icons, template, recipient, status chips (queued/sent/delivered/read/failed), error tooltip, retry, filters, auto-refresh.
 - Notification settings (/settings/notifications): provider status cards (SMS, WhatsApp, email: configured or not, from /notification-templates meta or settings), toggles bound to tenant settings.notifications (WhatsApp invoice sharing, SMS invoice, due reminders with day chips 7/15/30/45/60, daily summary to owner, low stock digest) via the identity settings contract (PATCH /settings), template editor: list codes × channel × language, editor with placeholder chips, live preview with sample data, reset to default; DLT note for SMS in Tamil/English.
 - Export a SendReminderDialog component (customer, channel select, Tamil/English preview, send) from apps/web/src/features/notifications/components/index.ts for the parties/customer pages.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ platform
   {
-    key: 'platform', group: 'A', port: 8210, band: '1000-1049', contract: 'platform', title: 'Platform (cloud SaaS billing with offers & coupons, API keys, system info)',
+    key: 'platform',
+    group: 'A',
+    port: 8210,
+    band: '1000-1049',
+    contract: 'platform',
+    title: 'Platform (cloud SaaS billing with offers & coupons, API keys, system info)',
     apiSection: 'platform, billing & system (cloud billing, api-keys, system info)',
     serverPaths: 'apps/server/src/modules/platform/**',
     be: `
@@ -404,18 +527,29 @@ Tests: rendering ta/en with overrides, provider adapters against fake HTTP serve
 - System info (both modes, settings.manage): GET /system/info (version, git commit, mode, node version, uptime, db version & size, migrations count/last, worker heartbeat age, storage driver; on-prem specifics are added by the onprem module — expose an extension hook or keep the endpoint generic).
 - API keys (feature api_access, settings.manage): create {name, permissions ⊆ creator's permissions, store_ids?, expires_at?} → full key 'kd_live_<prefix>_<secret>' shown ONCE (hash stored), list (prefix, last used, expiry, revoked), revoke; throttle last_used_at updates to once per minute.
 Tests: plans/subscription/usage payloads, quote with coupon & GST split (intra vs inter-state), checkout + webhook state machine against a fake Razorpay server (incl. idempotency, offer redemption limits), renewal job, announcements targeting, API keys create-once/hash/revoke & permission subset.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/billing/** and the page components for /settings/billing and /settings/api-keys (wire them by editing only those two route entries in apps/web/src/features/settings/routes.tsx)', namespaces: ['billing'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths:
+          'apps/web/src/features/billing/** and the page components for /settings/billing and /settings/api-keys (wire them by editing only those two route entries in apps/web/src/features/settings/routes.tsx)',
+        namespaces: ['billing'],
+        spec: `
 - Plan & billing (/settings/billing, cloud): current plan card (Tamil plan names Thodakkam/Valarchi/Peru), trial days left, usage meters (stores, users, counters, products, invoices this month) vs limits, plan comparison cards with monthly/yearly toggle (prices ₹ + GST, yearly savings badge, highlight Valarchi), coupon code field with live quote, active offer banners (e.g. Deepavali offer) applied automatically, upgrade → checkout (Razorpay short_url in a new tab, then poll subscription), cancel at period end, invoices list with GST invoice print.
 - FeatureGate + UpgradeDialog exported from apps/web/src/features/billing/components/index.ts: FeatureGate wraps UI requiring a feature (friendly lock card with upgrade CTA — in on-prem mode the CTA says "upgrade your Kadai Server edition" and links to /settings/system license page); a global listener opens UpgradeDialog for any ApiError FEATURE_NOT_IN_PLAN / PLAN_LIMIT_REACHED (minimal event-emitter hook in lib/api if missing — report the cross-module change).
 - Announcement banner strip component (cloud: GET /announcements; on-prem: the onprem contract exposes the same shape from the last check-in) shown under the top bar with dismiss; offer banners link to billing/renewal.
 - API keys (/settings/api-keys): list, create dialog (name, permission subset picker, stores, expiry) → show the key once with copy & warning, revoke.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ licensing (vendor control plane)
   {
-    key: 'licensing', group: 'B', port: 8220, band: '1050-1099', contract: 'licensing', title: 'Licensing & vendor console (our control plane: on-prem licenses, activations, AMC renewals, price book, offers & coupons, orders & GST invoices, partners/resellers, releases, announcements, cloud tenant admin, Kadai Connect, cloud backup storage, messaging relay)',
+    key: 'licensing',
+    group: 'B',
+    port: 8220,
+    band: '1050-1099',
+    contract: 'licensing',
+    title:
+      'Licensing & vendor console (our control plane: on-prem licenses, activations, AMC renewals, price book, offers & coupons, orders & GST invoices, partners/resellers, releases, announcements, cloud tenant admin, Kadai Connect, cloud backup storage, messaging relay)',
     apiSection: 'licensing & vendor console (new section — add it to docs/API.md)',
     serverPaths: 'apps/server/src/modules/licensing/**',
     be: `
@@ -442,9 +576,13 @@ Context: this is the VENDOR (us) side. It runs on our cloud deployment when KADA
 - Metrics dashboard: GET /platform/metrics → cloud (tenants by plan/status/type/state, MRR, signups 90d, invoices/day) + on-prem (active licenses by edition/type, activations, check-ins last 7d, version adoption, AMC renewals due in 30/60/90 days and renewal rate, license revenue by month, partner revenue, top districts).
 - Jobs: licensing.renewal-reminders (daily 10:00 IST: AMC/subscription ending in 30/15/7/1 days and lapsed 7/30 days → WhatsApp/SMS to the customer with a renewal link + any active renewal offer; notify the partner), licensing.stale-installations (no check-in for 45 days → flag for support), licensing.backup-retention.
 Tests: key generation/format/check char, activation (limits, idempotent re-activation, clone suspicion, revoked/suspended), offline activation round trip, signed check-in verification (skew, replay, bad signature), license refresh after renewal, release eligibility by updates_until and artifact signatures, pricing helper (offers stacking, audience, GST split) incl. property tests in shared, order → payment webhook → fulfilment → invoice number gapless, partner scoping & commissions, connect OTP + snapshot access isolation (one owner never sees another's shop), backup presign quota, relay metering, staff role permissions, runtime role cannot read vendor tables.`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/platform/** (vendor console; you may add routes under /platform/* and Platform nav entries in apps/web/src/app/nav.ts — report it), plus a public owner page /connect and a public page /activate (offline activation) in your routes.tsx outside the authenticated layout', namespaces: ['platform'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths:
+          'apps/web/src/features/platform/** (vendor console; you may add routes under /platform/* and Platform nav entries in apps/web/src/app/nav.ts — report it), plus a public owner page /connect and a public page /activate (offline activation) in your routes.tsx outside the authenticated layout',
+        namespaces: ['platform'],
+        spec: `
 Vendor console (/platform/*, platform staff only; partner users see a scoped "Partner portal" version of the same screens):
 - Dashboard (/platform): KPI tiles (MRR cloud, license revenue this month, active licenses, AMC renewals due 30 days, renewal rate, active installs 7d), charts (revenue by month split cloud/on-prem, version adoption, renewals pipeline), top districts map-ish table, recent orders.
 - Customers (/platform/customers, /:id): list with search & filters; customer 360 page: profile, licenses (edition, type, AMC/valid dates with colour status), activations (machine, version, last check-in, Connect/backup flags), orders & invoices, timeline of license_events, actions (issue license, renew, upgrade, add add-on, transfer/deactivate activation, resend key via WhatsApp, download license file).
@@ -456,13 +594,22 @@ Vendor console (/platform/*, platform staff only; partner users see a scoped "Pa
 Public pages:
 - /connect (Kadai Connect, mobile-first, Tamil-first): owner logs in with phone OTP → list of their shops → snapshot view (today's sales, bills, cash/UPI split, dues to collect, low stock & expiring counts, last updated time) with pull-to-refresh.
 - /activate: offline activation for customers (license key + upload request file → download license file), Tamil/English.`,
-    }],
+      },
+    ],
   },
   // ------------------------------------------------------------------ onprem (shop side)
   {
-    key: 'onprem', group: 'A', port: 8230, band: '1200-1249', contract: 'onprem', title: 'On-prem server experience (license activation, AMC & renewals, check-in, update center with host updater, local/USB/cloud backups & restore, Kadai Connect push, messaging relay, LAN access, support bundle, hardware setup)',
-    apiSection: 'on-prem system (new section — add it to docs/API.md; supersedes the old /system/license and /system/backups lines)',
-    serverPaths: 'apps/server/src/modules/onprem/** and deploy/onprem/updater/** (host updater scripts) — on-prem is our PRIMARY customer segment: this must be rock solid and simple for a shopkeeper',
+    key: 'onprem',
+    group: 'A',
+    port: 8230,
+    band: '1200-1249',
+    contract: 'onprem',
+    title:
+      'On-prem server experience (license activation, AMC & renewals, check-in, update center with host updater, local/USB/cloud backups & restore, Kadai Connect push, messaging relay, LAN access, support bundle, hardware setup)',
+    apiSection:
+      'on-prem system (new section — add it to docs/API.md; supersedes the old /system/license and /system/backups lines)',
+    serverPaths:
+      'apps/server/src/modules/onprem/** and deploy/onprem/updater/** (host updater scripts) — on-prem is our PRIMARY customer segment: this must be rock solid and simple for a shopkeeper',
     be: `
 All routes mode 'onprem' (404 in cloud) unless noted; permission settings.manage unless noted. KADAI_VENDOR_URL (default https://kadai.app) is the vendor control plane (licensing module); every vendor call is optional — the shop must keep working fully offline forever (perpetual licenses never need the internet).
 - Installation identity: on first boot generate installation_id (exists in core) and an Ed25519 installation keypair (private key encrypted with core/crypto in system_settings), fingerprint_hash (sha256 of machine id (/etc/machine-id or Windows MachineGuid via a small helper; fall back to hostname+MAC) + Postgres system_identifier). Signing helper for vendor requests (X-Kadai-Installation/Timestamp/Signature as defined by the licensing contract).
@@ -475,9 +622,13 @@ All routes mode 'onprem' (404 in cloud) unless noted; permission settings.manage
 - Support bundle: POST /system/support-bundle → zip (or tar.gz using node:zlib + a minimal tar writer — no new deps) with version, config (secrets redacted), migrations status, last 2000 log lines if logs are on disk (KADAI_DATA_DIR/logs), disk usage, worker heartbeat, last check-in result, recent job failures; never DB data. GET /system/disk (data dir free space; warn below 2 GB).
 - Hardware setup info: GET /system/hardware-guide is static content in the web; no server work needed except storing printer/scale preferences per register (registers.settings via the identity contract).
 Tests: identity keypair persistence, signed request format against the licensing contract helper, activation success/failure paths against a fake vendor HTTP server, offline request/response round trip, refresh after renewal, check-in backoff & persistence, update request validation (ineligible version rejected, signature fields required), backup job + retention + external copy (temp dirs) + cloud upload against a fake presigned endpoint (encryption round trip with the recovery code), restore request file, network info, support bundle redaction (no secrets), cloud mode 404s. Shell scripts: bash -n + a dry-run test harness for the Linux updater (no real service), PSScriptAnalyzer-free careful review for PowerShell (pwsh may be unavailable; if pwsh exists run Pester-style smoke).`,
-    frontends: [{
-      label: '', paths: 'apps/web/src/features/system/** and the /settings/system page (wire it by editing only that route entry in apps/web/src/features/settings/routes.tsx); also a first-run "activate your license" step appended to the existing on-prem setup flow (small, careful edit in apps/web/src/features/auth — report it)', namespaces: ['system'],
-      spec: `
+    frontends: [
+      {
+        label: '',
+        paths:
+          'apps/web/src/features/system/** and the /settings/system page (wire it by editing only that route entry in apps/web/src/features/settings/routes.tsx); also a first-run "activate your license" step appended to the existing on-prem setup flow (small, careful edit in apps/web/src/features/auth — report it)',
+        namespaces: ['system'],
+        spec: `
 On-prem is our main market: every screen here must be understandable by a non-technical shop owner in Tamil, with big clear status cards and one obvious next action.
 - System home (/settings/system) with tabs/cards: License & AMC, Updates, Backups, Network & devices, Hardware, Support.
 - License & AMC: status card (✅ valid / ⚠ AMC ending in N days / ❌ expired) with edition, type (perpetual/yearly), licensee, limits (stores, counters, users), validity, updates & support until; Activate (enter license key KD-XXXX-XXXX-XXXX-XXXX with auto-format) → success; "No internet? Activate offline" flow (download request file or show code + QR, upload license file); Renew / upgrade: shows offers from the vendor (e.g. "Deepavali offer: AMC renewal 30% off") with priced quote incl. GST, coupon field, pay (opens payment URL), then "refresh license"; Move to a new computer (deactivate) with strong confirmation.
@@ -488,7 +639,8 @@ On-prem is our main market: every screen here must be understandable by a non-te
 - Support: create support bundle & download, support contacts (WhatsApp/phone), version info.
 - Announcement & offer banners from the last check-in shown app-wide in on-prem mode (use the billing module's banner strip component if present, else a local one with the same props) and an AMC-expiry reminder banner 30 days before.
 - Setup flow addition: after the on-prem setup wizard creates the business, a "Activate license" step (key or offline, or "Continue with free evaluation").`,
-    }],
+      },
+    ],
   },
 ]
 
@@ -521,10 +673,14 @@ Add focused unit tests in packages/shared for any helper logic and a schema smok
 ${extra}
 
 Module specifications (what the teams will build — your contract must support all of it):
-${mods.map((m) => `
+${mods
+  .map(
+    (m) => `
 ==================== MODULE ${m.key} (${m.title}) — docs/API.md section "${m.apiSection}" ====================
 BACKEND SPEC:${m.be}
-FRONTEND SPEC:${m.frontends.map((f) => (f.label ? '\n[' + f.label + '] ' : '\n') + f.spec).join('')}`).join('\n')}
+FRONTEND SPEC:${m.frontends.map((f) => (f.label ? '\n[' + f.label + '] ' : '\n') + f.spec).join('')}`,
+  )
+  .join('\n')}
 `
 
 const CONTRACT_REVIEW = (reports) => `${CONTRACT_COMMON}
@@ -551,7 +707,11 @@ const CONTRACT_REPORT = {
     summary: { type: 'string' },
     files: { type: 'array', items: { type: 'string' } },
     verification: { type: 'string' },
-    decisions: { type: 'string', description: 'contract design decisions other teams must know (conventions, shared sub-schemas, deviations from docs/API.md)' },
+    decisions: {
+      type: 'string',
+      description:
+        'contract design decisions other teams must know (conventions, shared sub-schemas, deviations from docs/API.md)',
+    },
     notes: { type: 'string', description: 'per module: exported schema names and route keys' },
   },
   required: ['summary', 'files', 'verification', 'decisions', 'notes'],
@@ -560,21 +720,54 @@ const CONTRACT_REPORT = {
 if (STAGE === 'contracts') {
   const by = (keys) => keys.map((k) => ALL.find((m) => m.key === k))
   const groups = [
-    { label: 'contracts:catalog-parties-inventory-identity', mods: by(['catalog', 'parties', 'inventory', 'identity']),
-      extra: 'ALSO implement apps/server/src/core/loyalty.ts (earnPoints, redeemPoints, reversePoints, adjustPoints — writes loyalty_ledger and customers.loyalty_points atomically with a row lock, never negative, points maths from settings.loyalty) with integration tests in apps/server (follow existing core test patterns).' },
-    { label: 'contracts:sales-payments-purchases', mods: by(['sales', 'payments', 'purchases']),
-      extra: 'ALSO make sure apps/server/src/core/payments.ts recordPayment handles payment_intent_id correctly (lock the intent, require status paid and payment_id null, same tenant/store, amount equal to the tender amount (or ≤ for partial application rules you define and document), then set payment_intents.payment_id) — add it with tests if missing. The print model schema for sales documents (invoice & credit note) must be complete enough to render a GST-compliant bilingual A4 invoice and thermal receipt without further calls.' },
-    { label: 'contracts:platform-licensing-onprem', mods: by(['platform', 'licensing', 'onprem']),
-      extra: 'On-prem is the PRIMARY customer segment and the vendor control plane (licensing) is how WE sell and manage it — design these contracts with special care. Read apps/server/migrations/0010_vendor_licensing.sql and apps/server/src/core/license.ts. The licensing contract must also export the shared pure helpers both sides need: license key format/validation (KD-XXXX-XXXX-XXXX-XXXX Crockford base32 with check char), the signed-request canonical string builder for installation signatures (method, path, timestamp, sha256(body)), the vendor pricing helper priceOrder() (offers/coupons/partner discount/GST split) with exhaustive unit + property tests, release eligibility (released_at ≤ updates_until; semver compare), announcement/offer audience matching, and AMC status computation (active/ending_soon/expired with days). Extend the LicensePayloadSchema in apps/server/src/core/license.ts backward-compatibly (optional license_type, edition, updates_until, support_until, grace_days, addons, customer_id, partner_id, check_in_days) with tests, and add the 0010 tables to schema.generated.ts by running pnpm db:migrate && pnpm db:types (0010 is already in the migrations folder).' },
-    { label: 'contracts:accounting-reports-notifications', mods: by(['accounting', 'reports', 'notifications']),
-      extra: 'The notifications contract must define the pluggable provider interface (channel, send(message) → {provider_message_id, status}, classify errors retryable/permanent) and a provider registry so the onprem module can register a kadai_relay provider and the licensing module can call the sender for relayed messages. ALSO implement apps/server/src/core/notify.ts: enqueueNotification(tx, ctx, {channel, template_code, to, recipient_name?, locale?, params, ref_type?, ref_id?, scheduled_at?}) inserting into the notifications outbox inside the business transaction and enqueuing the notifications.send job after commit (or relying on the sweep), with tests. Reports contract: define a REPORTS catalogue (key, endpoint route key, group, title i18n key, filters definition, columns definition with formats) that the generic web report viewer will render from.' },
+    {
+      label: 'contracts:catalog-parties-inventory-identity',
+      mods: by(['catalog', 'parties', 'inventory', 'identity']),
+      extra:
+        'ALSO implement apps/server/src/core/loyalty.ts (earnPoints, redeemPoints, reversePoints, adjustPoints — writes loyalty_ledger and customers.loyalty_points atomically with a row lock, never negative, points maths from settings.loyalty) with integration tests in apps/server (follow existing core test patterns).',
+    },
+    {
+      label: 'contracts:sales-payments-purchases',
+      mods: by(['sales', 'payments', 'purchases']),
+      extra:
+        'ALSO make sure apps/server/src/core/payments.ts recordPayment handles payment_intent_id correctly (lock the intent, require status paid and payment_id null, same tenant/store, amount equal to the tender amount (or ≤ for partial application rules you define and document), then set payment_intents.payment_id) — add it with tests if missing. The print model schema for sales documents (invoice & credit note) must be complete enough to render a GST-compliant bilingual A4 invoice and thermal receipt without further calls.',
+    },
+    {
+      label: 'contracts:platform-licensing-onprem',
+      mods: by(['platform', 'licensing', 'onprem']),
+      extra:
+        'On-prem is the PRIMARY customer segment and the vendor control plane (licensing) is how WE sell and manage it — design these contracts with special care. Read apps/server/migrations/0010_vendor_licensing.sql and apps/server/src/core/license.ts. The licensing contract must also export the shared pure helpers both sides need: license key format/validation (KD-XXXX-XXXX-XXXX-XXXX Crockford base32 with check char), the signed-request canonical string builder for installation signatures (method, path, timestamp, sha256(body)), the vendor pricing helper priceOrder() (offers/coupons/partner discount/GST split) with exhaustive unit + property tests, release eligibility (released_at ≤ updates_until; semver compare), announcement/offer audience matching, and AMC status computation (active/ending_soon/expired with days). Extend the LicensePayloadSchema in apps/server/src/core/license.ts backward-compatibly (optional license_type, edition, updates_until, support_until, grace_days, addons, customer_id, partner_id, check_in_days) with tests, and add the 0010 tables to schema.generated.ts by running pnpm db:migrate && pnpm db:types (0010 is already in the migrations folder).',
+    },
+    {
+      label: 'contracts:accounting-reports-notifications',
+      mods: by(['accounting', 'reports', 'notifications']),
+      extra:
+        'The notifications contract must define the pluggable provider interface (channel, send(message) → {provider_message_id, status}, classify errors retryable/permanent) and a provider registry so the onprem module can register a kadai_relay provider and the licensing module can call the sender for relayed messages. ALSO implement apps/server/src/core/notify.ts: enqueueNotification(tx, ctx, {channel, template_code, to, recipient_name?, locale?, params, ref_type?, ref_id?, scheduled_at?}) inserting into the notifications outbox inside the business transaction and enqueuing the notifications.send job after commit (or relying on the sweep), with tests. Reports contract: define a REPORTS catalogue (key, endpoint route key, group, title i18n key, filters definition, columns definition with formats) that the generic web report viewer will render from.',
+    },
   ]
   phase('Contracts')
-  const reps = await parallel(groups.map((g) => () => agent(CONTRACT_TASK(g.mods, g.extra), { label: g.label, phase: 'Contracts', schema: CONTRACT_REPORT })))
-  const reportText = reps.map((r, i) => r
-    ? `### ${groups[i].label}\nSUMMARY: ${r.summary}\nVERIFICATION: ${r.verification}\nDECISIONS: ${r.decisions}\nNOTES: ${r.notes}`
-    : `### ${groups[i].label}\n(AGENT FAILED — write the missing contract files for: ${groups[i].mods.map((m) => m.key).join(', ')})`).join('\n\n')
-  const review = await agent(CONTRACT_REVIEW(reportText), { label: 'contracts:consistency+pickers', phase: 'Contracts', schema: CONTRACT_REPORT })
+  const reps = await parallel(
+    groups.map(
+      (g) => () =>
+        agent(CONTRACT_TASK(g.mods, g.extra), {
+          label: g.label,
+          phase: 'Contracts',
+          schema: CONTRACT_REPORT,
+        }),
+    ),
+  )
+  const reportText = reps
+    .map((r, i) =>
+      r
+        ? `### ${groups[i].label}\nSUMMARY: ${r.summary}\nVERIFICATION: ${r.verification}\nDECISIONS: ${r.decisions}\nNOTES: ${r.notes}`
+        : `### ${groups[i].label}\n(AGENT FAILED — write the missing contract files for: ${groups[i].mods.map((m) => m.key).join(', ')})`,
+    )
+    .join('\n\n')
+  const review = await agent(CONTRACT_REVIEW(reportText), {
+    label: 'contracts:consistency+pickers',
+    phase: 'Contracts',
+    schema: CONTRACT_REPORT,
+  })
   return { contracts: reps, review }
 }
 // ---------------------------------------------------------------------------
@@ -584,30 +777,46 @@ const skipStub = (label, m) => ({
   files: [],
   verification: 'Completed earlier — re-verify as part of the review.',
   contract_changes: 'See the CONTRACT CHANGELOG block at the top of the module contract file.',
-  cross_module_changes: 'Unknown from this run — inspect the branch diff against the integration branch.',
+  cross_module_changes:
+    'Unknown from this run — inspect the branch diff against the integration branch.',
   known_gaps: 'Unknown from this run — review carefully.',
 })
 const runOrSkip = (label, m, fn) => (SKIP.has(label) ? Promise.resolve(skipStub(label, m)) : fn())
-const selected = ALL.filter((m) => (args && args.modules ? args.modules.includes(m.key) : m.group === GROUP))
+const selected = ALL.filter((m) =>
+  args && args.modules ? args.modules.includes(m.key) : m.group === GROUP,
+)
 log(`Group ${GROUP}: ${selected.map((m) => m.key).join(', ')}`)
 
 const results = await pipeline(
   selected,
   // Stage 1: backend ∥ frontend(s) in the same worktree
-  (m) => parallel([
-    () => runOrSkip(`${m.key}:backend`, m, () => agent(BACKEND(m), { label: `${m.key}:backend`, phase: 'Build', schema: REPORT })),
-    ...m.frontends.map((fe) => { const lbl = `${m.key}:frontend${fe.label ? '-' + fe.label.toLowerCase().replace(/\s+/g, '-') : ''}`; return () => runOrSkip(lbl, m, () => agent(FRONTEND(m, fe), { label: lbl, phase: 'Build', schema: REPORT })) }),
-  ]),
+  (m) =>
+    parallel([
+      () =>
+        runOrSkip(`${m.key}:backend`, m, () =>
+          agent(BACKEND(m), { label: `${m.key}:backend`, phase: 'Build', schema: REPORT }),
+        ),
+      ...m.frontends.map((fe) => {
+        const lbl = `${m.key}:frontend${fe.label ? '-' + fe.label.toLowerCase().replace(/\s+/g, '-') : ''}`
+        return () =>
+          runOrSkip(lbl, m, () =>
+            agent(FRONTEND(m, fe), { label: lbl, phase: 'Build', schema: REPORT }),
+          )
+      }),
+    ]),
   // Stage 2: review, fix, commit on mod/<key>
   (built, m) => {
-    const reports = built.map((r, i) => {
-      const who = i === 0 ? 'BACKEND' : 'FRONTEND ' + (m.frontends[i - 1].label || '')
-      return r
-        ? `### ${who}\nSUMMARY: ${r.summary}\nVERIFICATION: ${r.verification}\nCONTRACT CHANGES: ${r.contract_changes}\nCROSS-MODULE: ${r.cross_module_changes}\nGAPS: ${r.known_gaps}`
-        : `### ${who}\n(AGENT FAILED — inspect the worktree and complete this side yourself)`
-    }).join('\n\n')
-    return runOrSkip(`${m.key}:review`, m, () => agent(REVIEW(m, reports), { label: `${m.key}:review`, phase: 'Review', schema: REPORT }))
-      .then((review) => ({ key: m.key, build: built, review }))
+    const reports = built
+      .map((r, i) => {
+        const who = i === 0 ? 'BACKEND' : 'FRONTEND ' + (m.frontends[i - 1].label || '')
+        return r
+          ? `### ${who}\nSUMMARY: ${r.summary}\nVERIFICATION: ${r.verification}\nCONTRACT CHANGES: ${r.contract_changes}\nCROSS-MODULE: ${r.cross_module_changes}\nGAPS: ${r.known_gaps}`
+          : `### ${who}\n(AGENT FAILED — inspect the worktree and complete this side yourself)`
+      })
+      .join('\n\n')
+    return runOrSkip(`${m.key}:review`, m, () =>
+      agent(REVIEW(m, reports), { label: `${m.key}:review`, phase: 'Review', schema: REPORT }),
+    ).then((review) => ({ key: m.key, build: built, review }))
   },
 )
 
@@ -615,6 +824,13 @@ return results.filter(Boolean).map((r) => ({
   key: r.key,
   review_summary: r.review && r.review.summary,
   review_verification: r.review && r.review.verification,
-  cross_module: [r.review && r.review.cross_module_changes, ...r.build.filter(Boolean).map((b) => b.cross_module_changes)].filter(Boolean).join(' | '),
-  gaps: [r.review && r.review.known_gaps, ...r.build.filter(Boolean).map((b) => b.known_gaps)].filter(Boolean).join(' | '),
+  cross_module: [
+    r.review && r.review.cross_module_changes,
+    ...r.build.filter(Boolean).map((b) => b.cross_module_changes),
+  ]
+    .filter(Boolean)
+    .join(' | '),
+  gaps: [r.review && r.review.known_gaps, ...r.build.filter(Boolean).map((b) => b.known_gaps)]
+    .filter(Boolean)
+    .join(' | '),
 }))
